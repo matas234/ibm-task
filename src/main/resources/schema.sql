@@ -3,3 +3,12 @@ CREATE TABLE IF NOT EXISTS comments (
     text       VARCHAR(2000) NOT NULL,
     created_at TIMESTAMP(6) WITH TIME ZONE NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS tickets (
+    id         BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    comment_id BIGINT NOT NULL REFERENCES comments (id),
+    title      VARCHAR NOT NULL,
+    category   VARCHAR(20) NOT NULL,
+    priority   VARCHAR(10) NOT NULL,
+    summary    VARCHAR NOT NULL
+);
