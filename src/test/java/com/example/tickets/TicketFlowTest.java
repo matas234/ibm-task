@@ -44,7 +44,10 @@ class TicketFlowTest {
 
         postComment("I cannot log in");
 
-        assertEquals("Login fails", tickets.findAll().getLast().title());
+        assertEquals(
+            "Login fails",
+            tickets.findAll().getLast().title()
+        );
     }
 
     @Test
