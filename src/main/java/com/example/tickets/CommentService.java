@@ -8,18 +8,35 @@ import org.springframework.stereotype.Service;
 @Service
 public class CommentService {
 
-    private final CommentRepository repository;
+    private final CommentRepository comments;
+    private final TicketRepository tickets;
+    private final AiClient aiClient;
 
-    public CommentService(CommentRepository repository) {
-        this.repository = repository;
+    public CommentService(
+        CommentRepository comments,
+        TicketRepository tickets,
+        AiClient aiClient
+    ) {
+        this.comments = comments;
+        this.tickets = tickets;
+        this.aiClient = aiClient;
     }
 
     public Comment create(String text) {
         Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
-        return repository.save(text, now);
+        Comment comment = comments.save(text, now);
+        aiClient.analyze(text)
+                .filter(analysis 
+                    -> analysis.isTicket() 
+                    && analysis.isComplete()
+                )
+                .ifPresent(analysis 
+                    -> tickets.save(comment.id(), analysis)
+                );
+        return comment;
     }
 
     public List<Comment> list() {
-        return repository.findAll();
+        return comments.findAll();
     }
 }
